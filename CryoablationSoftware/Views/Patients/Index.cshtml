@@ -1,0 +1,65 @@
+﻿@model IEnumerable<CryoablationSoftware.Models.Patient>
+@{
+    ViewData["Title"] = "All Patients";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet" />
+
+<h2 class="mb-4">All Patients</h2>
+
+<div class="card">
+    <div class="card-body">
+        <table id="patientsTable" class="table table-bordered table-striped align-middle" style="width:100%">
+            <thead class="table-dark">
+                <tr>
+                    <th>Name</th>
+                    <th>CNIC</th>
+                    <th>Phone</th>
+                    <th>City</th>
+                    <th>Created Date</th>
+                    <th>Total Procedures</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.PatientName</td>
+                        <td>@item.PatientCNIC</td>
+                        <td>@item.PatientPhone</td>
+                        <td>@item.PatientCity</td>
+                        <td>@item.CreatedAt.ToString("dd-MMM-yyyy")</td>
+                        <td>@(item.Procedures != null ? item.Procedures.Count() : 0)</td>
+                        <td>
+                            <a href="@Url.Action("Details", "Patients", new { id = item.PatientId })" class="btn btn-info btn-sm me-2">Detail</a>
+                            <a href="@Url.Action("Edit", "Patients", new { id = item.PatientId })" class="btn btn-primary btn-sm">Edit</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <!-- Correct order: First jQuery, then DataTables -->
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $('#patientsTable').DataTable({
+                responsive: true,
+                "language": {
+                    "search": "Search by Name, CNIC, Phone, City:"
+                },
+                "columnDefs": [
+                    { "orderable": false, "targets": 6 }
+                ],
+                "order": [[4, "desc"]]
+            });
+        });
+    </script>
+}

@@ -1,0 +1,104 @@
+﻿@model CryoablationSoftware.Models.Patient
+
+@{
+    ViewData["Title"] = "Edit";
+}
+
+<h1>Edit</h1>
+
+<h4>Patient</h4>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Edit">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="PatientId" />
+            <div class="form-group">
+                <label asp-for="PatientName" class="control-label"></label>
+                <input asp-for="PatientName" class="form-control" />
+                <span asp-validation-for="PatientName" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="PatientDOB" class="control-label"></label>
+                <input asp-for="PatientDOB" class="form-control" />
+                <span asp-validation-for="PatientDOB" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="PatientCNIC" class="control-label"></label>
+                <input asp-for="PatientCNIC" class="form-control" />
+                <span asp-validation-for="PatientCNIC" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="PatientMRNumber" class="control-label"></label>
+                <input asp-for="PatientMRNumber" class="form-control" />
+                <span asp-validation-for="PatientMRNumber" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="PatientPhone" class="control-label"></label>
+                <input asp-for="PatientPhone" class="form-control" />
+                <span asp-validation-for="PatientPhone" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="PatientGender" class="control-label"></label>
+                <input asp-for="PatientGender" class="form-control" />
+                <span asp-validation-for="PatientGender" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="PatientAge" class="control-label"></label>
+                <input asp-for="PatientAge" class="form-control" />
+                <span asp-validation-for="PatientAge" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="PatientAddress" class="control-label"></label>
+                <input asp-for="PatientAddress" class="form-control" />
+                <span asp-validation-for="PatientAddress" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="PatientCity" class="control-label"></label>
+                <input asp-for="PatientCity" class="form-control" />
+                <span asp-validation-for="PatientCity" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="PatientProvince" class="control-label"></label>
+                <input asp-for="PatientProvince" class="form-control" />
+                <span asp-validation-for="PatientProvince" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="PatientInsuranceInfo" class="control-label"></label>
+                <input asp-for="PatientInsuranceInfo" class="form-control" />
+                <span asp-validation-for="PatientInsuranceInfo" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="PatientPaymentMode" class="control-label"></label>
+                <input asp-for="PatientPaymentMode" class="form-control" />
+                <span asp-validation-for="PatientPaymentMode" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="CreatedById" class="control-label"></label>
+                <select asp-for="CreatedById" class="form-control" asp-items="ViewBag.CreatedById"></select>
+                <span asp-validation-for="CreatedById" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="CreatedAt" class="control-label"></label>
+                <input asp-for="CreatedAt" class="form-control" />
+                <span asp-validation-for="CreatedAt" class="text-danger"></span>
+            </div>
+            <div class="form-group form-check">
+                <label class="form-check-label">
+                    <input class="form-check-input" asp-for="IsActive" /> @Html.DisplayNameFor(model => model.IsActive)
+                </label>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Save" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-action="Index">Back to List</a>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

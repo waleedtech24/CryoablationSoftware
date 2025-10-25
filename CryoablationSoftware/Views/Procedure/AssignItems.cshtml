@@ -1,0 +1,151 @@
+﻿@{
+    ViewData["Title"] = "Assign Items to Procedure";
+    var procedureId = ViewBag.ProcedureId;
+    var patientName = ViewBag.PatientName;
+    var procedureROI = ViewBag.ProcedureROI;
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-boxes"></i> Assign Items to Procedure</h2>
+                <a href="@Url.Action("Details", new { id = procedureId })" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Procedure
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Procedure Info -->
+            <div class="alert alert-info">
+                <h5><i class="fas fa-info-circle"></i> Procedure Information</h5>
+                <p><strong>Patient:</strong> @patientName</p>
+                <p><strong>ROI:</strong> @procedureROI</p>
+            </div>
+
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Assign New Item</h6>
+                </div>
+                <div class="card-body">
+                    <form asp-action="AssignItem" method="post">
+                        <input type="hidden" name="procedureId" value="@procedureId" />
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">Select Item *</label>
+                                    <select name="itemId" class="form-control" id="itemSelect" required>
+                                        <option value="">-- Select Item --</option>
+                                        @foreach (var item in ViewBag.AvailableItems as IEnumerable<dynamic>)
+                                        {
+                                            <option value="@item.Value" data-unit="@item.Unit">@item.Text</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label class="form-label">Quantity *</label>
+                                    <input type="number" name="quantity" class="form-control" min="1" required id="quantityInput" />
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label class="form-label">Unit</label>
+                                    <input type="text" class="form-control" id="unitDisplay" readonly />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">Reason for Assignment *</label>
+                                    <select name="reason" class="form-control" required>
+                                        <option value="">-- Select Reason --</option>
+                                        <option value="Procedure Requirement">Procedure Requirement</option>
+                                        <option value="Backup/Standby">Backup/Standby</option>
+                                        <option value="Equipment Setup">Equipment Setup</option>
+                                        <option value="Emergency Prep">Emergency Preparation</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">Stock Available</label>
+                                    <div class="form-control-plaintext" id="stockDisplay">
+                                        <span class="text-muted">Select item first</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Additional Notes</label>
+                            <textarea name="notes" class="form-control" rows="2" placeholder="Optional notes about this assignment"></textarea>
+                        </div>
+
+                        <div class="form-group d-flex justify-content-end">
+                            <a href="@Url.Action("Details", new { id = procedureId })" class="btn btn-secondary me-2">Cancel</a>
+                            <button type="submit" class="btn btn-primary" id="assignBtn" disabled>
+                                <i class="fas fa-plus"></i> Assign Item
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#itemSelect').on('change', function () {
+                var itemId = $(this).val();
+                var selectedOption = $(this).find('option:selected');
+                var unit = selectedOption.data('unit');
+
+                $('#unitDisplay').val(unit || '');
+
+                if (itemId) {
+                    loadCurrentStock(itemId, unit);
+                } else {
+                    $('#stockDisplay').html('<span class="text-muted">Select item first</span>');
+                }
+                validateForm();
+            });
+
+            $('#quantityInput, select[name="reason"]').on('change input', function () {
+                validateForm();
+            });
+        });
+
+        function loadCurrentStock(itemId, unit) {
+            $('#stockDisplay').html('<i class="fas fa-spinner fa-spin"></i> Loading...');
+
+            $.get('@Url.Action("GetItemStock")', { itemId: itemId })
+                .done(function (data) {
+                    var stockClass = data.stock > 0 ? 'badge-success' : 'badge-danger';
+                    $('#stockDisplay').html('<span class="badge ' + stockClass + '">' + data.stock + ' ' + unit + '</span>');
+                })
+                .fail(function () {
+                    $('#stockDisplay').html('<span class="text-danger">Error loading stock</span>');
+                });
+        }
+
+        function validateForm() {
+            var itemSelected = $('#itemSelect').val();
+            var quantityEntered = parseInt($('#quantityInput').val()) > 0;
+            var reasonSelected = $('select[name="reason"]').val();
+
+            var isValid = itemSelected && quantityEntered && reasonSelected;
+            $('#assignBtn').prop('disabled', !isValid);
+        }
+    </script>
+}
